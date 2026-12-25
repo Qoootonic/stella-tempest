@@ -1,0 +1,4 @@
+*.webp
+*.png
+*.mp3
+__pycache__/
