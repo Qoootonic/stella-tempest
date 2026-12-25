@@ -16,6 +16,9 @@ button{font:inherit;font-size:14px;color:#e8f4ff;background:#101a33;border:1px s
 button.w{display:block;width:100%}
 button.on{border-color:#ff5ad0;background:#3a1038;box-shadow:0 0 8px #ff5ad0}
 button:disabled{opacity:.6}
+button.done{border:2px solid #ffd84a;box-shadow:0 0 5px #ffd84a99}
+button.nobomb{border:2px solid #ff3348;background:#3a0c18;animation:nb 1.2s ease-in-out infinite alternate}
+@keyframes nb{from{box-shadow:0 0 3px #ff3348}to{box-shadow:0 0 12px 2px #ff3348,inset 0 0 8px #ff334899}}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .sm{font-size:11px;color:#9ab;display:block}
