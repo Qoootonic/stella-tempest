@@ -15,6 +15,8 @@ p{margin:6px 0;font-size:13px;line-height:1.7}
 button{font:inherit;font-size:14px;color:#e8f4ff;background:#101a33;border:1px solid #3a6ea8;border-radius:8px;padding:9px 10px;margin:3px 0;cursor:pointer}
 button.w{display:block;width:100%}
 button.on{border-color:#ff5ad0;background:#3a1038;box-shadow:0 0 8px #ff5ad0}
+.ask{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000b;z-index:9}
+.ask>div{width:min(300px,85vw);background:#0b1226;border:2px solid #7ff0ff;border-radius:12px;padding:14px;text-align:center}
 button:disabled{opacity:.6}
 button.done{border:2px solid #ffd84a;box-shadow:0 0 5px #ffd84a99}
 button.nobomb{border:2px solid #ff3348;background:#3a0c18;animation:nb 1.2s ease-in-out infinite alternate}
@@ -197,6 +199,10 @@ function brief(i){const s=Math.floor(i/5),k=i%5;
  const line=k===0?STORY[s][0]:`${planetName(i)}に接近。${SEASON[i%4]}の${TERRAIN[(i+s)%5]}の上空に、${bossName(i)}の反応。`;
  screen(`<h2>第${i+1}面　惑星${planetName(i)}</h2><p>${SYSTEMS[s]}星系・${SEASON[i%4]}</p><p>${line}</p><p>ボス：<b>${bossName(i)}</b><br>仕掛け：${GIMMICK[gimmickOf(i)]}</p>
  ${btn('go','出撃する')}${btn('shop','格納庫・ショップ')}${btn('back','タイトルへ')}`,{go:()=>begin(i),shop:()=>shop(()=>brief(i)),back:title})}
+// 買う前の確認。「買う」を押したときだけ支払う
+function ask(what,cost,yes){const m=document.createElement('div');m.className='ask';
+ m.innerHTML=`<div><p><b>${what}</b></p><p class="money">${cost.toLocaleString()} G</p><p class="sm">所持金 ${S.money.toLocaleString()} G → ${(S.money-cost).toLocaleString()} G</p><p>買いますか？</p><div class="g">${btn('y','買う','')}${btn('n','買わない','')}</div></div>`;
+ ui.appendChild(m);m.querySelector('[data-a="y"]').onclick=()=>{m.remove();yes()};m.querySelector('[data-a="n"]').onclick=()=>m.remove()}
 function shop(back,tab=0){const re=()=>{const y=ui.scrollTop;shop(back,tab);ui.scrollTop=y},buy=c=>{if(S.money<c)return false;S.money-=c;Snd.se('buy');return true};fixEquip();
  const wing=WINGS[S.wing];let h=`<p class="money">所持金 ${S.money.toLocaleString()} G</p><p>${BODIES[S.body].n}＋${wing.n}（耐久${BODIES[S.body].hp}・速さ${wing.s}・武器枠${wing.slot}）</p>
  <div class="g" style="grid-template-columns:repeat(4,1fr)">${['本体','翼','武器','道具'].map((t,i)=>btn('tab:'+i,t,tab===i?'on':'')).join('')}</div>`;
@@ -208,12 +214,12 @@ function shop(back,tab=0){const re=()=>{const y=ui.scrollTop;shop(back,tab);ui.s
  if(tab===3){h+='<p class="sm">各9個まで持てます。出撃で使うボムを選んでください。</p>'+BOMBS.map((b,i)=>`<p>${img('b'+i,BOMBCOL[i])}<b>${b.n}</b>　${S.bombs[i]}個<span class="sm">${b.d}</span></p><div class="g">${btn('bb:'+i,'購入 '+b.cost+'G','',S.bombs[i]>=9||S.money<b.cost)}${btn('bs:'+i,S.bomb===i?'使用する':'これを使う',S.bomb===i?'on':'')}</div>`).join('')
    +`<p>${img('bar','#6ff')}<b>バリア</b>　${S.bar}個<span class="sm">Lv${S.barLv+1}：${BAR_HITS[S.barLv]}発まで耐える${S.barLv===4?'・跳ね返す':''}</span></p><div class="g">${btn('br','購入 500G','',S.bar>=9||S.money<500)}${btn('bu',S.barLv>=4?'最大':'強化 '+BAR_UP[S.barLv]+'G','',S.barLv>=4||S.money<BAR_UP[S.barLv])}</div>`}
  screen(h+btn('back','戻る'),{tab:t=>shop(back,t),back,
-  body:i=>{if(!S.bodies.includes(i)){if(!buy(BODIES[i].cost))return;S.bodies.push(i)}S.body=i;save();re()},
-  wing:i=>{if(!S.wings.includes(i)){if(!buy(WINGS[i].cost))return;S.wings.push(i)}S.wing=i;fixEquip();save();re()},
-  wbuy:i=>{const lv=S.weapons[i]||0,up=lv?lv*lv*2000+2000:WEAPONS[i].cost;if(lv<5&&buy(up))S.weapons[i]=lv+1;save();re()},
+  body:i=>{const use=()=>{S.body=i;save();re()};if(S.bodies.includes(i))return use();ask(`本体「${BODIES[i].n}」`,BODIES[i].cost,()=>{if(buy(BODIES[i].cost)){S.bodies.push(i);use()}})},
+  wing:i=>{const use=()=>{S.wing=i;fixEquip();save();re()};if(S.wings.includes(i))return use();ask(`翼「${WINGS[i].n}」`,WINGS[i].cost,()=>{if(buy(WINGS[i].cost)){S.wings.push(i);use()}})},
+  wbuy:i=>{const lv=S.weapons[i]||0,up=lv?lv*lv*2000+2000:WEAPONS[i].cost;if(lv<5)ask(lv?`${WEAPONS[i].n}を Lv${lv+1} に強化`:`武器「${WEAPONS[i].n}」`,up,()=>{if(buy(up))S.weapons[i]=lv+1;save();re()})},
   eq:i=>{const n=WINGS[S.wing].slot;if(S.equip.includes(i)){if(S.equip.length>1)S.equip=S.equip.filter(x=>x!==i)}else{S.equip.push(i);if(S.equip.length>n)S.equip.shift()}save();re()},
-  bb:i=>{if(S.bombs[i]<9&&buy(BOMBS[i].cost))S.bombs[i]++;save();re()},bs:i=>{S.bomb=i;save();re()},
-  br:()=>{if(S.bar<9&&buy(500))S.bar++;save();re()},bu:()=>{if(S.barLv<4&&buy(BAR_UP[S.barLv]))S.barLv++;save();re()}})}
+  bb:i=>{if(S.bombs[i]<9)ask(`ボム「${BOMBS[i].n}」を1個`,BOMBS[i].cost,()=>{if(buy(BOMBS[i].cost))S.bombs[i]++;save();re()})},bs:i=>{S.bomb=i;save();re()},
+  br:()=>{if(S.bar<9)ask('バリアを1個',500,()=>{if(buy(500))S.bar++;save();re()})},bu:()=>{const c=BAR_UP[S.barLv];if(S.barLv<4)ask(`バリアを Lv${S.barLv+2} に強化`,c,()=>{if(buy(c))S.barLv++;save();re()})}})}
 /* ---------- ゲーム ---------- */
 const gimmickOf=i=>i<3?0:1+((i*7+Math.floor(i/9))%9);
 function begin(i){fixEquip();Snd.start();const b=BODIES[S.body];
