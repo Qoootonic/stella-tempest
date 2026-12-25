@@ -6,6 +6,8 @@ const KEY='hoshimeguri50';
 const fresh=()=>({money:0,bodies:[0],wings:[0],weapons:{0:1},body:0,wing:0,equip:[0],bombs:[2,0,0],bomb:0,bar:1,barLv:0,max:0,pow:0,diff:1,suspend:null,hard:[],clear:false});
 let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// お試しで無料にしていた紅蓮・白夜を、一度だけ未所持に戻す
+if(!S.trialEnd){S.bodies=S.bodies.filter(i=>i!==2&&i!==6);if(S.body===2||S.body===6)S.body=0;S.trialEnd=true;save()}
 function fixEquip(){const w=WINGS[S.wing];S.equip=S.equip.filter(i=>w.ok.includes(i)&&S.weapons[i]).slice(0,w.slot);
  if(!S.equip.length)S.equip=[Number(Object.keys(S.weapons).find(i=>w.ok.includes(+i))??w.ok[0])];
  if(!S.weapons[S.equip[0]])S.weapons[S.equip[0]]=1}

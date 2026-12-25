@@ -39,11 +39,11 @@ function rng(s){let a=s*2654435761>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=Math.
 const BODIES=[
  {n:'疾風',hp:2,r:2.6,cost:0,c:'#4df3ff'},
  {n:'雷光',hp:3,r:2.9,cost:6000,c:'#ffe14d'},
- {n:'紅蓮',hp:3,r:2.4,cost:0,c:'#ff5a6e'},
+ {n:'紅蓮',hp:3,r:2.4,cost:15000,c:'#ff5a6e'},
  {n:'金剛',hp:5,r:3.6,cost:30000,c:'#7dff8a'},
  {n:'天帝',hp:5,r:2.3,cost:80000,c:'#d58cff'},
  {n:'蒼天',hp:3,r:2.5,cost:10000,c:'#4dd8ff'},
- {n:'白夜',hp:4,r:2.6,cost:0,c:'#bcd0ff'},
+ {n:'白夜',hp:4,r:2.6,cost:22000,c:'#bcd0ff'},
  {n:'黒鉄',hp:6,r:3.8,cost:45000,c:'#ff7a5a'},
  {n:'翠風',hp:3,r:2.0,cost:60000,c:'#c8ff5a'},
  {n:'暁',hp:6,r:2.2,cost:150000,c:'#ff9a3d'}];
@@ -134,6 +134,8 @@ const KEY='hoshimeguri50';
 const fresh=()=>({money:0,bodies:[0],wings:[0],weapons:{0:1},body:0,wing:0,equip:[0],bombs:[2,0,0],bomb:0,bar:1,barLv:0,max:0,pow:0,diff:1,suspend:null,hard:[],clear:false});
 let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// お試しで無料にしていた紅蓮・白夜を、一度だけ未所持に戻す
+if(!S.trialEnd){S.bodies=S.bodies.filter(i=>i!==2&&i!==6);if(S.body===2||S.body===6)S.body=0;S.trialEnd=true;save()}
 function fixEquip(){const w=WINGS[S.wing];S.equip=S.equip.filter(i=>w.ok.includes(i)&&S.weapons[i]).slice(0,w.slot);
  if(!S.equip.length)S.equip=[Number(Object.keys(S.weapons).find(i=>w.ok.includes(+i))??w.ok[0])];
  if(!S.weapons[S.equip[0]])S.weapons[S.equip[0]]=1}
