@@ -16,6 +16,9 @@ button{font:inherit;font-size:14px;color:#e8f4ff;background:#101a33;border:1px s
 button.w{display:block;width:100%}
 button.on{border-color:#ff5ad0;background:#3a1038;box-shadow:0 0 8px #ff5ad0}
 button:disabled{opacity:.6}
+button.done{border:2px solid #ffd84a;box-shadow:0 0 5px #ffd84a99}
+button.nobomb{border:2px solid #ff3348;background:#3a0c18;animation:nb 1.2s ease-in-out infinite alternate}
+@keyframes nb{from{box-shadow:0 0 3px #ff3348}to{box-shadow:0 0 12px 2px #ff3348,inset 0 0 8px #ff334899}}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .sm{font-size:11px;color:#9ab;display:block}
@@ -131,7 +134,7 @@ let g=cv.getContext('2d');
 function fit(){const w=$('wrap');$('stage').style.transform='scale('+Math.min(w.clientWidth/W,w.clientHeight/H)+')'}
 addEventListener('resize',fit);fit();
 const KEY='hoshimeguri50';
-const fresh=()=>({money:0,bodies:[0],wings:[0],weapons:{0:1},body:0,wing:0,equip:[0],bombs:[2,0,0],bomb:0,bar:1,barLv:0,max:0,pow:0,diff:1,suspend:null,hard:[],clear:false});
+const fresh=()=>({money:0,bodies:[0],wings:[0],weapons:{0:1},body:0,wing:0,equip:[0],bombs:[2,0,0],bomb:0,bar:1,barLv:0,max:0,pow:0,diff:1,suspend:null,hard:[],nb:[],clear:false});
 let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // お試しで無料にしていた紅蓮・白夜を、一度だけ未所持に戻す
@@ -187,8 +190,8 @@ function title(){Snd.stop();G=null;screen(`<h1>ステラテンペスト</h1><p s
  <p class="sm">iPhoneで音が出ないときは、消音モードを解除してください。</p>${btn('mute',Snd.mute?'音：切':'音：入')}${btn('reset','データを消して最初から')}`,
  {resume:()=>brief(S.suspend),sel:select,shop:()=>shop(title),diff:i=>{S.diff=i;save();title()},mute:()=>{Snd.toggle();title()},
   reset:()=>screen(`<h2>本当にすべて消しますか？</h2>${btn('yes','消す')}${btn('no','やめる')}`,{yes:()=>{S=fresh();save();title()},no:title})})}
-function select(){let h='<h2>ステージ選択</h2><p class="sm">クリアした次の面まで選べます。</p>';
- for(let s=0;s<10;s++){if(s*5>S.max)break;h+=`<h2>${s+1}. ${SYSTEMS[s]}星系</h2><div class="g5">`;for(let i=s*5;i<s*5+5;i++)h+=btn('go:'+i,(i+1)+(S.hard.includes(i)?'★':''),'',i>S.max);h+='</div>'}
+function select(){let h='<h2>ステージ選択</h2><p class="sm">クリアした次の面まで選べます。<br><span style="color:#ffd84a">黄色の枠</span>はクリア済み、<span style="color:#ff5a6a">赤く光る面</span>はノーボムクリア。</p>';
+ for(let s=0;s<10;s++){if(s*5>S.max)break;h+=`<h2>${s+1}. ${SYSTEMS[s]}星系</h2><div class="g5">`;for(let i=s*5;i<s*5+5;i++)h+=btn('go:'+i,(i+1)+(S.hard.includes(i)?'★':''),S.nb.includes(i)?'nobomb':i<S.max||(i===49&&S.clear)?'done':'',i>S.max);h+='</div>'}
  screen(h+btn('back','戻る'),{go:brief,back:title})}
 function brief(i){const s=Math.floor(i/5),k=i%5;
  const line=k===0?STORY[s][0]:`${planetName(i)}に接近。${SEASON[i%4]}の${TERRAIN[(i+s)%5]}の上空に、${bossName(i)}の反応。`;
@@ -214,7 +217,7 @@ function shop(back,tab=0){const re=()=>{const y=ui.scrollTop;shop(back,tab);ui.s
 /* ---------- ゲーム ---------- */
 const gimmickOf=i=>i<3?0:1+((i*7+Math.floor(i/9))%9);
 function begin(i){fixEquip();Snd.start();const b=BODIES[S.body];
- G={i,sys:Math.floor(i/5),t:0,x:W/2,y:H-130,hp:b.hp,inv:2,en:[],eb:[],pb:[],fx:[],boss:null,next:2,earn:0,graze:0,w:S.equip[0],cd:0,barrier:0,barT:0,laser:0,god:0,shake:0,end:0,used:0,items:[],pow:S.pow||0,flash:0,warn:0,kills:0,gnd:3,msg:`惑星${planetName(i)}　宇宙空域`,msgT:3,r:rng(i+7)};
+ G={i,sys:Math.floor(i/5),t:0,x:W/2,y:H-130,hp:b.hp,inv:2,en:[],eb:[],pb:[],fx:[],boss:null,next:2,earn:0,graze:0,w:S.equip[0],cd:0,barrier:0,barT:0,laser:0,god:0,shake:0,end:0,used:0,bombed:0,items:[],pow:S.pow||0,flash:0,warn:0,kills:0,gnd:3,msg:`惑星${planetName(i)}　宇宙空域`,msgT:3,r:rng(i+7)};
  S.suspend=i;save();ui.style.display='none';mode='play';Snd.play(G.sys,false)}
 const WAVE_END=96;
 const level=()=>G.i/49;
@@ -283,16 +286,16 @@ function over(){S.money+=G.earn;S.pow=0;save();Snd.stop();const i=G.i,e=G.earn;
  screen(`<h1>撃墜された</h1><p>第${i+1}面。稼いだ <span class="money">${e} G</span> は持ち帰れます。</p>${btn('again','もう一度出撃')}${btn('shop','強化する')}${btn('t','タイトルへ')}`,
  {again:()=>begin(i),shop:()=>shop(()=>brief(i)),t:title})}
 function win(){const i=G.i,bonus=Math.round((600+i*120)*DIFF[S.diff].pay),total=G.earn+bonus,used=G.used;
- S.money+=total;S.pow=G.pow;S.max=Math.min(49,Math.max(S.max,i+1));S.suspend=i<49?i+1:null;if(S.diff===2&&!S.hard.includes(i))S.hard.push(i);if(i===49)S.clear=true;save();Snd.stop();
+ S.money+=total;S.pow=G.pow;S.max=Math.min(49,Math.max(S.max,i+1));S.suspend=i<49?i+1:null;if(S.diff===2&&!S.hard.includes(i))S.hard.push(i);if(i===49)S.clear=true;if(!G.bombed&&!S.nb.includes(i))S.nb.push(i);save();Snd.stop();
  const k=i%5,after=k===4?STORY[Math.floor(i/5)][1]:`${bossName(i)}を撃破。上昇して次の惑星へ向かう。`;
  if(i===49)return ending();
- screen(`<h1>ステージクリア</h1><p>${after}</p><p class="money">獲得 ${total} G（かすり ${G.graze}回）</p>${used?'':'<p>ノーボム達成！</p>'}${k===4?'<p>チェックポイント到達。次の星系へ。</p>':''}
+ screen(`<h1>ステージクリア</h1><p>${after}</p><p class="money">獲得 ${total} G（かすり ${G.graze}回）</p>${G.bombed?'':'<p>ノーボム達成！</p>'}${k===4?'<p>チェックポイント到達。次の星系へ。</p>':''}
  ${btn('next','次の惑星へ')}${btn('shop','格納庫・ショップ')}${btn('t','中断してタイトルへ')}`,{next:()=>brief(i+1),shop:()=>shop(()=>brief(i+1)),t:title})}
 function ending(){const full=S.hard.length>=50;
  screen(`<h1>THE END</h1><p>${STORY[9][1]}</p><p>オメガは静かに言った。「もう、守らなくていいのですね」</p><p>閉ざされていた50の星に、朝が来る。あなたは輪の外へ、母星へと帰っていく。</p>
  ${S.diff===2?`<h2>特別エピローグ</h2><p>母星の滑走路に、見覚えのある機体が並んでいた。何度もやり直した「これまでのあなた」たちが、翼を振って見送る。</p>${full?'<p>★全50面ハード制覇。真の星渡り★</p>':''}`:'<p class="sm">ハードで最終面をクリアすると、続きがあります。</p>'}
  ${btn('t','タイトルへ')}`,{t:title})}
-function bomb(){if(mode!=='play'||S.bombs[S.bomb]<=0||G.laser>0||G.god>0)return;S.bombs[S.bomb]--;G.used++;save();Snd.se('big');G.shake=.5;G.flash=.22;G.cut=1.1;G.blast={id:S.bomb,t:0,x:G.x,y:G.y};
+function bomb(){if(mode!=='play'||S.bombs[S.bomb]<=0||G.laser>0||G.god>0)return;S.bombs[S.bomb]--;G.used++;G.bombed++;save();Snd.se('big');G.shake=.5;G.flash=.22;G.cut=1.1;G.blast={id:S.bomb,t:0,x:G.x,y:G.y};
  if(S.bomb===0){G.eb=[];for(const e of G.en)e.hp-=80;if(G.boss)damage(G.boss.max*.08);G.inv=Math.max(G.inv,1.5);boom(W/2,H/2,'#fff',200,400)}
  else if(S.bomb===1){G.laser=3;G.inv=Math.max(G.inv,3)}else G.god=6}
 function barrier(){if(mode!=='play'||S.bar<=0||G.barrier>0)return;S.bar--;G.used++;save();G.barrier=BAR_HITS[S.barLv];G.barT=12;Snd.se('buy')}
