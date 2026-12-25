@@ -4,11 +4,11 @@ function rng(s){let a=s*2654435761>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=Math.
 const BODIES=[
  {n:'疾風',hp:2,r:2.6,cost:0,c:'#4df3ff'},
  {n:'雷光',hp:3,r:2.9,cost:6000,c:'#ffe14d'},
- {n:'紅蓮',hp:3,r:2.4,cost:0,c:'#ff5a6e'},
+ {n:'紅蓮',hp:3,r:2.4,cost:15000,c:'#ff5a6e'},
  {n:'金剛',hp:5,r:3.6,cost:30000,c:'#7dff8a'},
  {n:'天帝',hp:5,r:2.3,cost:80000,c:'#d58cff'},
  {n:'蒼天',hp:3,r:2.5,cost:10000,c:'#4dd8ff'},
- {n:'白夜',hp:4,r:2.6,cost:0,c:'#bcd0ff'},
+ {n:'白夜',hp:4,r:2.6,cost:22000,c:'#bcd0ff'},
  {n:'黒鉄',hp:6,r:3.8,cost:45000,c:'#ff7a5a'},
  {n:'翠風',hp:3,r:2.0,cost:60000,c:'#c8ff5a'},
  {n:'暁',hp:6,r:2.2,cost:150000,c:'#ff9a3d'}];
