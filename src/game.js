@@ -56,7 +56,7 @@ function title(){Snd.stop();G=null;screen(`<h1>ステラテンペスト</h1><p s
  <h2>難易度</h2><div class="g" style="grid-template-columns:1fr 1fr 1fr">${DIFF.map((d,i)=>btn('diff:'+i,d.n,S.diff===i?'on':'')).join('')}</div>
  <p class="money">所持金 ${S.money.toLocaleString()} G</p>
  <p>指でなぞって移動、ショットは自動。光る点だけが当たり判定です。弾をかすると稼げます。<br>PCは矢印キー、Xでボム、Cでバリア、1〜3で武器。</p>
- <p class="sm">iPhoneで音が出ないときは、消音モードを解除してください。</p>${btn('mute',Snd.mute?'音：切':'音：入')}${btn('reset','データを消して最初から')}`,
+ <p class="sm">iPhoneで音が出ないときは、消音モードを解除してください。</p>${location.protocol==='file:'?'':'<a class="dl" href="https://github.com/Qoootonic/stella-tempest/raw/main/download/StellaTempest.exe" target="_blank" rel="noopener">Windows版（EXE）をダウンロード</a>'}${btn('mute',Snd.mute?'音：切':'音：入')}${btn('reset','データを消して最初から')}`,
  {resume:()=>brief(S.suspend),sel:select,shop:()=>shop(title),diff:i=>{S.diff=i;save();title()},mute:()=>{Snd.toggle();title()},
   reset:()=>screen(`<h2>本当にすべて消しますか？</h2>${btn('yes','消す')}${btn('no','やめる')}`,{yes:()=>{S=fresh();save();title()},no:title})})}
 function select(){let h='<h2>ステージ選択</h2><p class="sm">クリアした次の面まで選べます。<br><span style="color:#ffd84a">黄色の枠</span>はクリア済み、<span style="color:#ff5a6a">赤く光る面</span>はノーボムクリア。</p>';

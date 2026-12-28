@@ -17,6 +17,7 @@ button.w{display:block;width:100%}
 button.on{border-color:#ff5ad0;background:#3a1038;box-shadow:0 0 8px #ff5ad0}
 .ask{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000b;z-index:9}
 .ask>div{width:min(300px,85vw);background:#0b1226;border:2px solid #7ff0ff;border-radius:12px;padding:14px;text-align:center}
+a.dl{display:block;text-align:center;font-size:14px;color:#e8f4ff;background:#101a33;border:1px solid #7ff0ff;border-radius:8px;padding:9px 10px;margin:3px 0;text-decoration:none}
 button:disabled{opacity:.6}
 button.done{border:2px solid #ffd84a;box-shadow:0 0 5px #ffd84a99}
 button.nobomb{border:2px solid #ff3348;background:#3a0c18;animation:nb 1.2s ease-in-out infinite alternate}
@@ -189,7 +190,7 @@ function title(){Snd.stop();G=null;screen(`<h1>ステラテンペスト</h1><p s
  <h2>難易度</h2><div class="g" style="grid-template-columns:1fr 1fr 1fr">${DIFF.map((d,i)=>btn('diff:'+i,d.n,S.diff===i?'on':'')).join('')}</div>
  <p class="money">所持金 ${S.money.toLocaleString()} G</p>
  <p>指でなぞって移動、ショットは自動。光る点だけが当たり判定です。弾をかすると稼げます。<br>PCは矢印キー、Xでボム、Cでバリア、1〜3で武器。</p>
- <p class="sm">iPhoneで音が出ないときは、消音モードを解除してください。</p>${btn('mute',Snd.mute?'音：切':'音：入')}${btn('reset','データを消して最初から')}`,
+ <p class="sm">iPhoneで音が出ないときは、消音モードを解除してください。</p>${location.protocol==='file:'?'':'<a class="dl" href="https://github.com/Qoootonic/stella-tempest/raw/main/download/StellaTempest.exe" target="_blank" rel="noopener">Windows版（EXE）をダウンロード</a>'}${btn('mute',Snd.mute?'音：切':'音：入')}${btn('reset','データを消して最初から')}`,
  {resume:()=>brief(S.suspend),sel:select,shop:()=>shop(title),diff:i=>{S.diff=i;save();title()},mute:()=>{Snd.toggle();title()},
   reset:()=>screen(`<h2>本当にすべて消しますか？</h2>${btn('yes','消す')}${btn('no','やめる')}`,{yes:()=>{S=fresh();save();title()},no:title})})}
 function select(){let h='<h2>ステージ選択</h2><p class="sm">クリアした次の面まで選べます。<br><span style="color:#ffd84a">黄色の枠</span>はクリア済み、<span style="color:#ff5a6a">赤く光る面</span>はノーボムクリア。</p>';
